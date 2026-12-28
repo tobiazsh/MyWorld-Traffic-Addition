@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 public class SignSelectionScreen extends Screen implements ImGuiDrawable {
 
-    private final SignSelector signSelector = new SignSelector("main_sign_selector");
+    private static final SignSelector signSelector = new SignSelector("main_sign_selector");
     private final ImGuiFontScope fontScope = ImGuiFontScope.create();
 
     public SignSelectionScreen() {
