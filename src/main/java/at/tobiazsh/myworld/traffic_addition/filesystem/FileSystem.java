@@ -437,21 +437,24 @@ public class FileSystem {
 		}
 
 		/**
-		 * Concentrate files by type. Attention! Folders will stay and only file that don't match this filetype in the current Folder will be removed!
+		 * Concentrate files by type. File extensions are case-insensitive. File extension must be without a dot
+		 * (e.g. "TTF").Attention! Folders will stay and only file that don't match this filetype in the current
+		 * Folder will be removed!
 		 * @return Folder
 		 */
 		public Folder concentrateFileType(String fileType) {
-			content.removeIf(element -> element.isFile() && !((File) element).getFileType().equals(fileType.toUpperCase()));
+			content.removeIf(element -> element.isFile() && !((File) element).getFileType().equalsIgnoreCase(fileType));
 			return this;
 		}
 
 		/**
-		 * Remove all files from the current Folder that don't match the specified filetype
+		 * Remove all files from the current Folder that don't match the specified filetype. File extensions are
+		 * case-insensitive. File extension must be without a dot (e.g. "TTF").
 		 * @param fileType Filetype to match
 		 * @return Folder
 		 */
 		public Folder removeFilesByType(String fileType) {
-			content.removeIf(element -> element.isFile() && !((File) element).getFileType().equals(fileType));
+			content.removeIf(element -> element.isFile() && !((File) element).getFileType().equalsIgnoreCase(fileType));
 			return this;
 		}
 
@@ -496,6 +499,7 @@ public class FileSystem {
 	}
 
 	public static class File extends DirectoryElement {
+		/** File extension without the . */
 		private String filetype;
 
 		public File(String name, String path, String filetype, boolean isResource) {
