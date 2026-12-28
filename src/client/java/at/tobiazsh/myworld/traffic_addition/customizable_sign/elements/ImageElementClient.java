@@ -12,7 +12,6 @@ import at.tobiazsh.myworld.traffic_addition.utils.DirectionUtils;
 import at.tobiazsh.myworld.traffic_addition.sign.elements.ImageElement;
 import at.tobiazsh.myworld.traffic_addition.rendering.CustomRenderLayer;
 import dev.tobiazsh.imguib3d.client.texture.ImGuiTexture;
-import dev.tobiazsh.imguib3d.client.texture.ImGuiTextureFactory;
 import imgui.ImDrawList;
 import imgui.ImGui;
 import imgui.ImVec2;
@@ -23,15 +22,12 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
 import com.mojang.math.Axis;
-import org.joml.Matrix4f;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
 
 import static at.tobiazsh.myworld.traffic_addition.imgui.utils.ImUtil.rotatePivot;
 import static at.tobiazsh.myworld.traffic_addition.utils.DirectionUtils.getRightSideDirection;
@@ -52,16 +48,16 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
     private static final int DEFAULT_WIDTH = 64;
     private static final int DEFAULT_HEIGHT = 64;
 
-    public ImageElementClient(
-            float x, float y,
-            float width, float height,
-            float factor,
-            float rotation,
-            String path,
-            ParentElementId parentId
-    ) {
-        super(x, y, width, height, factor, rotation, path, parentId);
-    }
+//    public ImageElementClient(
+//            float x, float y,
+//            float width, float height,
+//            float factor,
+//            float rotation,
+//            String path,
+//            ParentElementId parentId
+//    ) {
+//        super(x, y, width, height, factor, rotation, path, parentId);
+//    }
 
     public ImageElementClient(
             float x, float y,
@@ -216,10 +212,8 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
         poseStack.mulPose(Axis.ZN.rotationDegrees(rotation));
         poseStack.translate(-w / 2, -h / 2, 0); // Move origin back
 
-        Matrix4f positionMatrix = poseStack.last().pose();
-
-        queue.submitCustomGeometry(poseStack, renderLayer, (_, vertexConsumer) -> {
-            vertexConsumer.addVertex(positionMatrix, 0 , 0, 0)
+        queue.submitCustomGeometry(poseStack, renderLayer, (pose, vertexConsumer) -> {
+            vertexConsumer.addVertex(pose, 0 , 0, 0)
                     .setUv(0, 1)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -227,7 +221,7 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
                     .setNormal(0, 0, 1);
 
             // Top right
-            vertexConsumer.addVertex(positionMatrix, w, 0, 0)
+            vertexConsumer.addVertex(pose, w, 0, 0)
                     .setUv(1, 1)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -235,7 +229,7 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
                     .setNormal(0, 0, 1);
 
             // Bottom right
-            vertexConsumer.addVertex(positionMatrix, w, h, 0)
+            vertexConsumer.addVertex(pose, w, h, 0)
                     .setUv(1, 0)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -243,7 +237,7 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
                     .setNormal(0, 0, 1);
 
             // Bottom left
-            vertexConsumer.addVertex(positionMatrix, 0, h, 0)
+            vertexConsumer.addVertex(pose, 0, h, 0)
                     .setUv(0, 0)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -272,14 +266,22 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
     }
 
     private static void ensureFallbackLoaded() {
-        if (fallbackHybridTexture != null || !fallbackLoadingFailed.get())
+        if (fallbackLoadingFailed.get())
             return;
 
-        ThrowingSupplier<ImGuiTexture, IOException> imguiFallbackTexture = () ->
-                ImGuiTextureFactory.fromStream(
-                    Objects.requireNonNull(MyWorldTrafficAddition.class.getResourceAsStream("/assets/myworld_traffic_addition/textures/imgui/element_icon.png")),
-                    MyWorldTrafficAddition.MOD_ID + ":ImageFallbackTexture"
+        if (fallbackHybridTexture != null)
+            return;
+
+        ThrowingSupplier<ImGuiTexture, IOException> imguiFallbackTexture = () -> {
+            try (var stream = Objects.requireNonNull(
+                    MyWorldTrafficAddition.class.getResourceAsStream("/assets/myworld_traffic_addition/textures/imgui/icons/element_icon.png"))) {
+
+                return TextureHelper.fromStreamMipmapMax(
+                        stream,
+                        MyWorldTrafficAddition.MOD_ID + ":ImageFallbackTexture"
                 );
+            } // No throwing here as it's a throwing supplier
+        };
 
         try {
             fallbackHybridTexture = HybridTexture.ofImGuiTextureCached(
@@ -313,14 +315,18 @@ public class ImageElementClient extends ImageElement implements ClientElementInt
 
         Identifier key = Identifier.fromNamespaceAndPath(
                 MyWorldTrafficAddition.MOD_ID,
-                Encoding.encodeBase32(resourcePath)
+                Encoding.encodeBase32(resourcePath).toLowerCase()
         );
 
-        ThrowingSupplier<ImGuiTexture, IOException> imGuiTextureSupplier = () ->
-                ImGuiTextureFactory.fromStream(
-                    Objects.requireNonNull(MyWorldTrafficAddition.class.getResourceAsStream(resourcePath)),
-                    "Image Element Texture " + key
-                );
+        ThrowingSupplier<ImGuiTexture, IOException> imGuiTextureSupplier = () -> {
+            try (var stream = Objects.requireNonNull(
+                    MyWorldTrafficAddition.class.getResourceAsStream(resourcePath)
+            )) {
+                return TextureHelper.fromStreamMipmapMax(stream, "Image Element Texture " + key);
+            } // No throwing here as it's a throwing supplier
+        };
+
+        if (textureLoadFailed.get()) return; // So the null returned by above doesn't ever reach the actual usage
 
         try {
             this.hybridTexture = HybridTexture.ofImGuiTextureCached(

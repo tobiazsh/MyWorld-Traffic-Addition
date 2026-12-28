@@ -24,11 +24,11 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import org.joml.Matrix4f;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.UUID;
@@ -41,8 +41,8 @@ import static at.tobiazsh.myworld.traffic_addition.utils.DirectionUtils.getRight
 @SuppressWarnings("DuplicatedCode")
 public class OnlineImageElementClient extends OnlineImageElement implements ClientElementInterface {
 
-    private static AtomicBoolean loadingLoadFailed = new AtomicBoolean(false);
-    private static AtomicBoolean notFoundLoadFailed = new AtomicBoolean(false);
+    private static final AtomicBoolean loadingLoadFailed = new AtomicBoolean(false);
+    private static final AtomicBoolean notFoundLoadFailed = new AtomicBoolean(false);
 
     private static @Nullable HybridTexture loadingTexture;
     private static @Nullable HybridTexture notFoundTexture;
@@ -141,7 +141,6 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
      * @param light Light level
      * @param facing Direction the element should face
      */
-    @SuppressWarnings("ExtractMethodRecommender")
     @Override
     public void renderMinecraft(
             @NonNull SubmitNodeCollector queue,
@@ -183,7 +182,6 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
         RenderType renderLayer = imageLayering.buildRenderType();
 
         poseStack.pushPose();
-        Matrix4f positionMatrix = poseStack.last().pose();
 
         poseStack.translate(0, csbeHeight - h, 0); // Render element on top left corner (Default Position)
         poseStack.translate(shiftForward.x, shiftForward.y, shiftForward.z); // Shift element forward depending on layer position to prevent z-fighting
@@ -200,8 +198,8 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
         poseStack.translate(-w / 2, -h / 2, 0); // Move origin back
 
         // Top left
-        queue.submitCustomGeometry(poseStack, renderLayer, (_, vertexConsumer) -> {
-            vertexConsumer.addVertex(positionMatrix, 0 , 0, 0)
+        queue.submitCustomGeometry(poseStack, renderLayer, (pose, vertexConsumer) -> {
+            vertexConsumer.addVertex(pose, 0 , 0, 0)
                     .setUv(0, 1)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -209,7 +207,7 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
                     .setNormal(0, 0, 1);
 
             // Top right
-            vertexConsumer.addVertex(positionMatrix, w, 0, 0)
+            vertexConsumer.addVertex(pose, w, 0, 0)
                     .setUv(1, 1)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -217,7 +215,7 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
                     .setNormal(0, 0, 1);
 
             // Bottom right
-            vertexConsumer.addVertex(positionMatrix, w, h, 0)
+            vertexConsumer.addVertex(pose, w, h, 0)
                     .setUv(1, 0)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -225,7 +223,7 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
                     .setNormal(0, 0, 1);
 
             // Bottom left
-            vertexConsumer.addVertex(positionMatrix, 0, h, 0)
+            vertexConsumer.addVertex(pose, 0, h, 0)
                     .setUv(0, 0)
                     .setColor(color[0], color[1], color[2], color[3])
                     .setLight(light)
@@ -257,11 +255,18 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
 
     private void loadStaticTextures() {
         if (loadingTexture == null && !loadingLoadFailed.get()) {
-            ThrowingSupplier<ImGuiTexture, Exception> imguiTextureSupplier = () ->
-                    ImGuiTextureFactory.fromStream(
-                        Objects.requireNonNull(getClass().getResourceAsStream("/assets/" + MyWorldTrafficAddition.MOD_ID + "/textures/imgui/loading_placeholder.png")),
-                        MyWorldTrafficAddition.MOD_ID + ":OnlineImageLoadingTexture"
+            ThrowingSupplier<ImGuiTexture, Exception> imguiTextureSupplier = () -> {
+                try (var stream = Objects.requireNonNull(
+                        getClass().getResourceAsStream(
+                                "/assets/" + MyWorldTrafficAddition.MOD_ID + "/textures/imgui/loading_placeholder.png"
+                        ))
+                ) {
+                    return TextureHelper.fromStreamMipmapMax(
+                            stream,
+                            MyWorldTrafficAddition.MOD_ID + ":OnlineImageLoadingTexture"
                     );
+                } // No throwing here as it's a throwing supplier
+            };
 
             try {
                 loadingTexture = HybridTexture.ofImGuiTextureCached(
@@ -361,11 +366,14 @@ public class OnlineImageElementClient extends OnlineImageElement implements Clie
     }
 
     private void loadTexture(Path path) {
-        ThrowingSupplier<ImGuiTexture, IOException> imguiTextureSupplier = () ->
-                ImGuiTextureFactory.fromFile(
-                    path,
-                    MyWorldTrafficAddition.MOD_ID + ":OnlineImageElement_" + getPictureReference().toString()
+        ThrowingSupplier<ImGuiTexture, IOException> imguiTextureSupplier = () -> {
+            try (var stream = Files.newInputStream(path)) {
+                return TextureHelper.fromStreamMipmapMax(
+                        stream,
+                        MyWorldTrafficAddition.MOD_ID + ":OnlineImageElement_" + getPictureReference().toString()
                 );
+            } // No catching here as it's a throwing supplier
+        };
 
         try {
             hybridTexture = HybridTexture.ofImGuiTextureCached(
