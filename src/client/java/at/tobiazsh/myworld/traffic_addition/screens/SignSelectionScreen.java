@@ -25,6 +25,12 @@ public class SignSelectionScreen extends Screen implements ImGuiDrawable {
         fontScope.pop();
     }
 
+    @Override
+    public void onClose() {
+        super.onClose();
+        signSelector.close();
+    }
+
     public SignSelector getSignSelector() {
         return signSelector;
     }
