@@ -57,6 +57,7 @@ public class CustomRenderPipelines {
                 .withFragmentShader("core/entity")
                 .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                 .withShaderDefine("NO_CARDINAL_LIGHTING")
+                .withBindGroupLayout(BindGroupLayout.builder().withSampler("Sampler1").build())
                 .build()
         );
 
