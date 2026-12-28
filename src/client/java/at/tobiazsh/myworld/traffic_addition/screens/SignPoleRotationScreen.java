@@ -38,7 +38,6 @@ public class SignPoleRotationScreen extends Screen {
     private static final int uniButtonWidth = 200;
     private static final int uniButtonHeight = 20;
 
-    public Button confirm;
     public DegreeSliderWidget rotation_slider;
 
     private void applyRotation(int rotation) {
@@ -48,8 +47,12 @@ public class SignPoleRotationScreen extends Screen {
 
     @Override
     public void init() {
-
-        rotation_slider = new DegreeSliderWidget(5, 5, uniButtonWidth, uniButtonHeight, Component.nullToEmpty(initial_rotation_value + "°"), initial_rotation_value / 90f + 0.5) {
+        rotation_slider = new DegreeSliderWidget(
+                5, 5,
+                uniButtonWidth, uniButtonHeight,
+                Component.nullToEmpty(initial_rotation_value + "°"),
+                initial_rotation_value / 90f + 0.5
+        ) {
             @Override
             protected void updateMessage() {
                 this.setMessage(Component.nullToEmpty((int)getValue() + "°"));
@@ -61,17 +64,6 @@ public class SignPoleRotationScreen extends Screen {
             }
         };
         
-        addRenderableWidget(confirm);
         addRenderableWidget(rotation_slider);
-    }
-
-    @Override
-    public boolean shouldCloseOnEsc() {
-        return true;
-    }
-
-    @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
     }
 }
