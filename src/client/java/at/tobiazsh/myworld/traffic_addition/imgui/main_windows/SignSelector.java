@@ -42,7 +42,6 @@ import static at.tobiazsh.myworld.traffic_addition.utils.PathUtils.windowsToUnix
 public class SignSelector {
 
     private boolean shouldRender;
-    private SignBlock.SIGN_SHAPE signType;
     private List<SignTexture> textureDatabase = new ArrayList<>();
     private SignFilter filter = new SignFilter(null, null, null);
     private ImGuiTexture previewTexture = null;
@@ -230,7 +229,6 @@ public class SignSelector {
      */
     public void open(SignBlock.SIGN_SHAPE signType, BlockPos signPos, ResourceKey<@NotNull Level> world) {
         shouldRender = true;
-        this.signType = signType;
         this.filter = new SignFilter(null, null, signType); // Filter for the current sign type
         this.signPos = signPos;
         this.worldRegistryKey = world;
