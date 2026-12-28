@@ -23,6 +23,7 @@ public class MyWorldTrafficAdditionEnglishLangProvider extends FabricLanguagePro
 
         generateCommandTranslations(translationBuilder);
         generateBlockTranslations(translationBuilder);
+        generateScreenTranslations(translationBuilder);
     }
 
     private void generateCommandTranslations(@NonNull TranslationBuilder translationBuilder) {
@@ -41,8 +42,6 @@ public class MyWorldTrafficAdditionEnglishLangProvider extends FabricLanguagePro
 
         translationBuilder.add("itemGroup.myworld_traffic_addition", "MyWorld Traffic Addition");
 
-        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "Sign Pole Rotation Screen");
-
         translationBuilder.add("widget.myworld_traffic_addition.rotation_slider", "Rotate Sign Pole");
         translationBuilder.add("widget.myworld_traffic_addition.draw_editor_button", "Reveal Editor");
         translationBuilder.add("widget.myworld_traffic_addition.customizable_sign_edit_screen.check_button", "Make Master and Initialize");
@@ -53,4 +52,8 @@ public class MyWorldTrafficAdditionEnglishLangProvider extends FabricLanguagePro
         translationBuilder.add("interaction.info.myworld_traffic_addition.customizable_sign.too_many_elements", "This sign has too many elements! Remove a few before you can submit it.");
     }
 
+    private void generateScreenTranslations(@NonNull TranslationBuilder translationBuilder) {
+        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "Sign Pole Rotation Screen");
+        translationBuilder.add("screen.myworld_traffic_addition.sign_selection", "Sign Selection");
+    }
 }

@@ -30,6 +30,7 @@ import at.tobiazsh.myworld.traffic_addition.screens.SignPoleRotationScreen;
 import at.tobiazsh.myworld.traffic_addition.error.Error;
 import at.tobiazsh.myworld.traffic_addition.cache.OnlineImageCache;
 import at.tobiazsh.myworld.traffic_addition.network.OnlineImageNetworking;
+import at.tobiazsh.myworld.traffic_addition.screens.SignSelectionScreen;
 import at.tobiazsh.myworld.traffic_addition.texture.HybridTextureSweeper;
 import at.tobiazsh.myworld.traffic_addition.texture.TickableImGuiTextureCacheImpl;
 import at.tobiazsh.myworld.traffic_addition.texture.sign.BackgroundLoader;
@@ -64,7 +65,6 @@ import static at.tobiazsh.myworld.traffic_addition.ModBlockEntities.*;
 public class MyWorldTrafficAdditionClient implements ClientModInitializer {
 
 	public static CustomizableSignSettingScreen customizableSignSettingScreen;
-    public static final SignSelector SIGN_SELECTOR = new SignSelector("NormalSignSelector");
 
 	private static final List<GlobalReceiverClient<? extends CustomPacketPayload>> globalReceiverClients = new ArrayList<>();
 	private static final List<RegistrableBlockEntityRender<? extends @NotNull BlockEntity, ? extends @NotNull BlockEntityRenderState>> blockEntityRenderers = new ArrayList<>();
@@ -87,10 +87,6 @@ public class MyWorldTrafficAdditionClient implements ClientModInitializer {
 	private static final ClientPreferences clientPreferences = loadOrConvertOrCreate();
 
 	public static final ImGui imgui = new ImGui(); // I have to use this since a static reference crashes the program when I call calcTextSize / calcItemSize
-
-    static {
-        SignSelector.signSelectors.add(SIGN_SELECTOR);
-    }
 
 	@Override
 	public void onInitializeClient() {
@@ -167,8 +163,9 @@ public class MyWorldTrafficAdditionClient implements ClientModInitializer {
 						return;
 					}
 
-					Minecraft.getInstance().gui.setScreen(new EmptyScreen(Component.literal("Sign Selection"), SIGN_SELECTOR::close));
-                    SIGN_SELECTOR.open(SignBlock.getSignSelectionEnum(payload.selection_type()), payload.pos(), payload.dimensionRegistryKey());
+					var screen = new SignSelectionScreen();
+					Minecraft.getInstance().gui.setScreen(screen);
+                    screen.getSignSelector().open(SignBlock.getSignSelectionEnum(payload.selection_type()), payload.pos(), payload.dimensionRegistryKey());
 				}),
 
 				new GlobalReceiverClient<>(OpenCustomizableSignEditScreen.Id, (payload) -> {
@@ -198,7 +195,7 @@ public class MyWorldTrafficAdditionClient implements ClientModInitializer {
 
 				new GlobalReceiverClient<>(ChunkedDataPayload.Id, (payload) -> CustomClientNetworking.getInstance().processChunkedPayload(
                         payload,
-                        (protocolId, data, handler) -> Minecraft.getInstance().execute(() -> handler.accept(data))
+                        (_, data, handler) -> Minecraft.getInstance().execute(() -> handler.accept(data))
                 ))
 		));
 	}

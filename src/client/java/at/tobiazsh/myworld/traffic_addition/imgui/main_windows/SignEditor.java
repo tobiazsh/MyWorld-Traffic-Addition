@@ -54,9 +54,6 @@ public class SignEditor {
 
     private CustomizableSignBlockEntity blockEntity;
 
-    private int signWidthBlocks;
-    private int signHeightBlocks;
-
     private boolean isVisible = false;
     private boolean isDebug = false;
 
@@ -126,8 +123,8 @@ public class SignEditor {
         this.isVisible = true;
         this.blockEntity = masterBlockEntity;
 
-        this.signHeightBlocks = masterBlockEntity.getHeight();
-        this.signWidthBlocks = masterBlockEntity.getWidth();
+        int signHeightBlocks = masterBlockEntity.getHeight();
+        int signWidthBlocks = masterBlockEntity.getWidth();
 
         this.signRatio = calculateRatio(
                 this.signPreview.previewMaxWidth,

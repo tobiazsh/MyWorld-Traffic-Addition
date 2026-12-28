@@ -20,6 +20,7 @@ public class MyWorldTrafficAdditionGermanLangProvider extends FabricLanguageProv
 
         generateBlockTranslations(translationBuilder);
         generateCommandTranslations(translationBuilder);
+        generateScreenTranslations(translationBuilder);
     }
 
     private void generateCommandTranslations(@NonNull TranslationBuilder translationBuilder) {
@@ -38,8 +39,6 @@ public class MyWorldTrafficAdditionGermanLangProvider extends FabricLanguageProv
 
         translationBuilder.add("itemGroup.myworld_traffic_addition", "MyWorld Traffic Addition");
 
-        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "Schildpfosten Drehdialog");
-
         translationBuilder.add("widget.myworld_traffic_addition.rotation_slider", "Schildpfosten drehen");
         translationBuilder.add("widget.myworld_traffic_addition.draw_editor_button", "Manipulator anzeigen");
         translationBuilder.add("widget.myworld_traffic_addition.customizable_sign_edit_screen.check_button", "Master ernennen und initialisieren");
@@ -48,5 +47,10 @@ public class MyWorldTrafficAdditionGermanLangProvider extends FabricLanguageProv
 
         translationBuilder.add("interaction.info.myworld_traffic_addition.customizable_sign.already_being_edited", "Dieses schild wird gerade von jemand anderem bearbeitet. Du kannst daher darauf nicht zugreifen.");
         translationBuilder.add("interaction.info.myworld_traffic_addition.customizable_sign.too_many_elements", "Dieses Schild hat derzeit zu viele Elemente! Entferne ein paar, bevor du es absenden kannst.");
+    }
+
+    private void generateScreenTranslations(@NonNull TranslationBuilder translationBuilder) {
+        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "Schildpfosten Drehdialog");
+        translationBuilder.add("screen.myworld_traffic_addition.sign_selection", "Schilderauswahl");
     }
 }

@@ -27,6 +27,7 @@ public class MyWorldTrafficAdditionSpanishLangProvider extends FabricLanguagePro
 
         generateCommandTranslations(translationBuilder);
         generateBlockTranslations(translationBuilder);
+        generateScreenTranslations(translationBuilder);
     }
 
     private void generateCommandTranslations(@NonNull TranslationBuilder translationBuilder) {
@@ -45,7 +46,7 @@ public class MyWorldTrafficAdditionSpanishLangProvider extends FabricLanguagePro
 
         translationBuilder.add("itemGroup.myworld_traffic_addition", "MyWorld Traffic Addition");
 
-        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "Diálogo de Rotación del Poste de Señal");
+        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "");
 
         translationBuilder.add("widget.myworld_traffic_addition.rotation_slider", "Rotar Poste de Señal");
         translationBuilder.add("widget.myworld_traffic_addition.draw_editor_button", "Mostrar Editor");
@@ -55,5 +56,10 @@ public class MyWorldTrafficAdditionSpanishLangProvider extends FabricLanguagePro
 
         translationBuilder.add("interaction.info.myworld_traffic_addition.customizable_sign.already_being_edited", "Esta señal está siendo editada actualmente por otro jugador. Por lo tanto, no puedes accederla.");
         translationBuilder.add("interaction.info.myworld_traffic_addition.customizable_sign.too_many_elements", "¡Esta señal tiene demasiados elementos! Elimina algunos antes de poder enviarla.");
+    }
+
+    private void generateScreenTranslations(@NonNull TranslationBuilder translationBuilder) {
+        translationBuilder.add("screen.myworld_traffic_addition.sign_pole_rotation_screen", "Diálogo de Rotación del Poste de Señal");
+        translationBuilder.add("screen.myworld_traffic_addition.sign_selection", "Selector de Señal");
     }
 }
