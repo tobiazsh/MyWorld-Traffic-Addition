@@ -34,7 +34,7 @@ public class PrimitiveTexture extends AbstractTexture {
 
     /**
      * Creates a new {@link PrimitiveTexture} from an {@link ImGuiTexture}. Does not register the texture in Minecraft's
-     * {@link net.minecraft.client.renderer.texture.TextureManager}. Use {@link #register()} to register the texture.
+     * {@link net.minecraft.client.renderer.texture.TextureManager}.
      *
      * @param imGuiTexture The ImGuiTexture to create the PrimitiveTexture from. Copies the references to the GPU
      *                     texture, GPU texture view and sampler from the ImGuiTexture.
@@ -87,8 +87,7 @@ public class PrimitiveTexture extends AbstractTexture {
 
     /**
      * Checks if the texture is usable, i.e., if it has valid GPU resources (texture and texture view).
-     * Does not inform about whether the texture is registered in the TextureManager or not. Use {@link #isRegistered()}
-     * for that.
+     * Does not inform about whether the texture is registered in the TextureManager or not.
      */
     public boolean isUsable() {
         return this.texture != null && this.textureView != null;
