@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 
 import static at.tobiazsh.myworld.traffic_addition.language.MinecraftTranslationHelper.trIC;
@@ -38,6 +39,8 @@ public class ElementList {
 
     @Nullable private static TickableImGuiTexture BIN_TEXTURE = null;
     private static final String BIN_TEXTURE_LOCATION = "/assets/" + MyWorldTrafficAddition.MOD_ID + "/textures/imgui/icons/trash.png";
+
+    @Nullable private List<TickableImGuiTexture> recentlyUsedImageElements
 
     public ElementList(
             String id,

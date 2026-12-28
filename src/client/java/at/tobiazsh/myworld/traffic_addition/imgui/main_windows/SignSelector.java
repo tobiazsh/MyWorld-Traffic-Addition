@@ -118,7 +118,7 @@ public class SignSelector {
 
         try {
             // Get whole folder first
-            FileSystem.Folder signFolder = FileSystem.listAllRecursive("/assets/myworld_traffic_addition/textures/sign/", true); // Folder with all the sign textures
+            FileSystem.Folder signFolder = FileSystem.listAllRecursive("/assets/myworld_traffic_addition/textures/sign/standardised", true); // Folder with all the sign textures
 
             signFolder.content
                     .stream()
