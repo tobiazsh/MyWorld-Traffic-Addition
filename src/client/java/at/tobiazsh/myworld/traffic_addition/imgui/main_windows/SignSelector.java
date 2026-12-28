@@ -11,8 +11,11 @@ import at.tobiazsh.myworld.traffic_addition.filesystem.FileSystem;
 import at.tobiazsh.myworld.traffic_addition.texture.sign.SignTexture;
 import at.tobiazsh.myworld.traffic_addition.texture.Texture;
 import at.tobiazsh.myworld.traffic_addition.utils.PathUtils;
+import dev.tobiazsh.imguib3d.client.texture.ImGuiTexture;
+import dev.tobiazsh.imguib3d.client.texture.ImGuiTextureFactory;
 import imgui.ImGui;
 import imgui.ImVec2;
+import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImInt;
 import imgui.type.ImString;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -27,6 +30,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static at.tobiazsh.myworld.traffic_addition.language.JenguaTranslator.tr;
@@ -38,12 +42,11 @@ import static at.tobiazsh.myworld.traffic_addition.utils.PathUtils.windowsToUnix
  */
 public class SignSelector {
 
-    public static List<SignSelector> signSelectors = new ArrayList<>();
     private boolean shouldRender;
     private SignBlock.SIGN_SHAPE signType;
     private List<SignTexture> textureDatabase = new ArrayList<>();
     private SignFilter filter = new SignFilter(null, null, null);
-    private final Texture previewTexture = new Texture();
+    private ImGuiTexture previewTexture = null;
     private BlockPos signPos;
     private ResourceKey<@NotNull Level> worldRegistryKey;
     private final String windowId;
@@ -86,9 +89,7 @@ public class SignSelector {
             lastIndex = selectedIndex.get();
 
             // Load texture into ImGui
-            previewTexture.loadTexturePath(
-                    PathUtils.windowsToUnixPath(results.get(selectedIndex.get()).path().toString())
-            );
+            loadTexture(PathUtils.windowsToUnixPath(results.get(selectedIndex.get()).path().toString()));
         }
 
         ImGui.separator();
@@ -109,8 +110,12 @@ public class SignSelector {
         ImGui.end();
     }
 
+    /**
+     * Loads all textures from the country's folder and the country's respective JSON file. Ignores countries which do
+     * not have a JSON file and prints a warning.
+     * Filters results for current sign type before assigning the "texture database" variable in this class.
+     */
     private void refresh() {
-
         AtomicReference<List<SignTexture>> textures = new AtomicReference<>();
 
         try {
@@ -151,13 +156,10 @@ public class SignSelector {
         ImGui.beginChild("##searchbar", 0, 50, false);
 
         ImGui.inputText("##search", searchQuery);
-        ImGui.sameLine();
-        if (ImGui.button(tr("Global", "Search"))) {
+        if (ImGui.isItemDeactivatedAfterEdit()) {
             if (searchQuery.get().isBlank()) {
                 results = this.textureDatabase;
             } else {
-                System.out.println("Searching for: " + searchQuery.get());
-
                 FuzzySearch<SignTexture> search = new FuzzySearch<>(textureDatabase, SignTexture::name, 1);
                 results = filterResults(search.search(searchQuery.get()), filter);
             }
@@ -190,7 +192,23 @@ public class SignSelector {
         ImGui.beginChild("##texturePreview", w, w, true); // Square ratio across available width
         ImVec2 windowPadding = ImGui.getStyle().getWindowPadding();
 
-        ImGui.image(previewTexture.getTextureId(), w - (windowPadding.x * 2), w - (windowPadding.y * 2));
+        float textureSizeX = w - (windowPadding.x * 2);
+        float textureSizeY = w - (windowPadding.y * 2);
+
+        if (previewTexture == null) {
+            ImGui.beginChild(
+                    "SignSelector_NO_PREVIEW_" + windowId,
+                    textureSizeX, textureSizeY,
+                    false,
+                    ImGuiWindowFlags.NoScrollbar
+            );
+
+            ImGui.text("NOT AVAILABLE");
+
+            ImGui.endChild();
+        } else {
+            ImGui.image(previewTexture.getTextureId(), textureSizeX, textureSizeY);
+        }
 
         ImGui.endChild();
     }
@@ -230,17 +248,16 @@ public class SignSelector {
     }
 
     /**
-     * Whether the sign selector window should be rendered or not
+     * Loads a texture into the preview texture.
+     * @param path The path to the texture within resources.
      */
-    public boolean isShouldRender() {
-        return shouldRender;
-    }
-
-    /**
-     * Get the current type of sign block that the sign selector window uses
-     */
-    public SignBlock.SIGN_SHAPE getSignSelectionType() {
-        return this.signType;
+    private void loadTexture(String path) {
+        try (var is = Objects.requireNonNull(getClass().getResourceAsStream(path))) {
+            previewTexture = ImGuiTextureFactory.fromStream(is, "Sign Selection Preview Texture");
+        } catch (IOException e) {
+            MyWorldTrafficAddition.LOGGER.error("Failed to load preview texture in sign selection screen!", e);
+            previewTexture = null;
+        }
     }
 
     /**
