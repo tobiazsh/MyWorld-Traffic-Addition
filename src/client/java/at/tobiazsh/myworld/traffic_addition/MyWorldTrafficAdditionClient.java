@@ -1,6 +1,7 @@
 package at.tobiazsh.myworld.traffic_addition;
 
 import at.tobiazsh.myworld.traffic_addition.blocks.SignBlock;
+import at.tobiazsh.myworld.traffic_addition.customizable_sign.resources.SignTextureLoader;
 import at.tobiazsh.myworld.traffic_addition.fix.CustomizableSignReinitializer;
 import at.tobiazsh.myworld.traffic_addition.font.FontRepository;
 import at.tobiazsh.myworld.traffic_addition.font.MinecraftFontManager;
@@ -34,6 +35,7 @@ import at.tobiazsh.myworld.traffic_addition.screens.SignSelectionScreen;
 import at.tobiazsh.myworld.traffic_addition.texture.HybridTextureSweeper;
 import at.tobiazsh.myworld.traffic_addition.texture.TickableImGuiTextureCacheImpl;
 import at.tobiazsh.myworld.traffic_addition.texture.sign.BackgroundLoader;
+import at.tobiazsh.myworld.traffic_addition.texture.sign.SignTexture;
 import dev.tobiazsh.imguib3d.client.overlay.ImGuiOverlayManager;
 import imgui.ImGui;
 import net.fabricmc.api.ClientModInitializer;
@@ -127,6 +129,8 @@ public class MyWorldTrafficAdditionClient implements ClientModInitializer {
 		});
 
 		CustomizableSignReinitializer.register();
+
+		loadCustomizableSignTextures();
 
 		loadFonts();
 	}
@@ -306,6 +310,18 @@ public class MyWorldTrafficAdditionClient implements ClientModInitializer {
 		MyWorldTrafficAddition.LOGGER.info("Loading fonts from...");
 		FontRepository.getInstance().discover();
 		MyWorldTrafficAddition.LOGGER.info("Loaded {} fonts", FontRepository.getInstance().getFonts().size());
+	}
+
+	private void loadCustomizableSignTextures() {
+		try {
+			SignTextureLoader.getInstance().load();
+			MyWorldTrafficAddition.LOGGER.info(
+					"Loaded {} customizable sign textures",
+					SignTextureLoader.getInstance().getSignTextures().size()
+			);
+		} catch (Exception e) {
+			MyWorldTrafficAddition.LOGGER.error("Could not load customizable sign textures.", e);
+		}
 	}
 
 	/**

@@ -66,7 +66,7 @@ public final class ServerFontDiscovery {
         }
 
         fontsFolder.concentrateFiles(); // Move all files to the root of the folder structure.
-        fontsFolder.concentrateFileType(".ttf"); // No JSON files necessary here. Only the client needs to know stuff like oversample, shift, etc...
+        fontsFolder.concentrateFileType("ttf"); // No JSON files necessary here. Only the client needs to know stuff like oversample, shift, etc...
 
         for (FileSystem.DirectoryElement element : fontsFolder.content) {
             if (!(element instanceof FileSystem.File fontFile)) continue; // Make java happy
